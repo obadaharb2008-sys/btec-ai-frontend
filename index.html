@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>BTEC AI Assistant</title>
+<style>
+body { background:#f7f1ea; font-family:'Tajawal'; padding:20px; }
+#chat { background:#fff; padding:15px; border-radius:10px; width:90%; max-width:650px; margin:auto; }
+.msg { padding:8px; background:#eee; margin:10px 0; border-radius:7px; }
+</style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">🎓 مساعد BTEC الذكي</h2>
+
+<button id="mic">🎤 تحدث</button>
+
+<div id="chat"></div>
+
+<script>
+const backend = "https://btec-ai-backend.onrender.com"; 
+const chat = document.querySelector("#chat");
+const mic = document.querySelector("#mic");
+
+const rec = new(window.SpeechRecognition || window.webkitSpeechRecognition)();
+rec.lang = "ar";
+
+mic.onclick = () => rec.start();
+
+rec.onresult = async (e) => {
+    let text = e.results[0][0].transcript;
+    chat.innerHTML += `<div class='msg'><b>أنت:</b> ${text}</div>`;
+
+    let res = await fetch(backend + "/chat?message=" + encodeURIComponent(text));
+    let data = await res.json();
+
+    chat.innerHTML += `<div class='msg'><b>AI:</b> ${data.reply}</div>`;
+
+    let utter = new SpeechSynthesisUtterance(data.reply);
+    utter.lang = "ar";
+    speechSynthesis.speak(utter);
+};
+</script>
+
+</body>
+</html>
